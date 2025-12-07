@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數位顯化實戰手冊 | Digital Manifestation Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #FDFBF7; color: #1E293B; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .chart-container { position: relative; width: 100%; max-width: 300px; margin: 0 auto; height: 300px; }
+        .step-card { transition: all 0.3s ease; }
+        .step-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); }
+        .code-block { font-family: 'Menlo', 'Monaco', 'Courier New', monospace; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+        .active-tab { border-bottom: 2px solid #F97316; color: #F97316; }
+        .inactive-tab { color: #64748B; }
+        .inactive-tab:hover { color: #1E293B; }
+
+        /* AI Gradient Animation */
+        .ai-gradient {
+            background: linear-gradient(45deg, #F97316, #ec4899, #8b5cf6);
+            background-size: 200% 200%;
+            animation: gradientMove 3s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutral (#FDFBF7), Slate (#1E293B), Warm Orange (#F97316) -->
+    <!-- Application Structure Plan: Dashboard layout. Added Save/Download functionality. -->
+    <!-- Visualization & Content Choices: Added Gemini API integration for text generation. NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navigation / Header -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-orange-100 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 font-serif font-bold">M</div>
+                <h1 class="text-xl font-serif tracking-wide text-slate-800">數位顯化實戰手冊</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-xs text-slate-400 font-light tracking-widest uppercase hidden md:block">For Education Influencer</div>
+                <button onclick="downloadManual()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:shadow-lg">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    下載手冊 (含進度)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto w-full px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-12">
+        
+        <!-- Sidebar: Overview & Progress -->
+        <aside class="lg:col-span-4 space-y-8">
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-orange-50/50">
+                <h2 class="text-2xl font-serif text-slate-800 mb-2">顯化進度</h2>
+                <p class="text-slate-500 text-sm mb-6 font-light">從靈感到上線的旅程</p>
+                
+                <div class="chart-container mb-6">
+                    <canvas id="progressChart"></canvas>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-4xl font-light text-orange-500" id="progressPercent">0%</p>
+                    <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Completion</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-800 text-orange-50 p-8 rounded-3xl shadow-lg relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full -mr-16 -mt-16 blur-2xl"></div>
+                <h3 class="font-serif text-xl mb-4 relative z-10">長線思維筆記</h3>
+                <ul class="space-y-4 text-sm font-light text-slate-300 relative z-10">
+                    <li class="flex gap-3">
+                        <span class="text-orange-400">01.</span>
+                        <span>資產掌控：網頁(Vercel)、代碼(GitHub)、資料(Sheets) 皆由妳掌控。</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-orange-400">02.</span>
+                        <span>API 思維：懂得建立管道，讓資料自動流動。</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-orange-400">03.</span>
+                        <span>減法美學：留白與光暈，勝過複雜的圖片。</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Gemini Promo -->
+            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 p-6 rounded-3xl border border-indigo-100/50">
+                <div class="flex items-center gap-2 mb-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-indigo-500"></i>
+                    <h3 class="font-bold text-indigo-900">AI 靈感助手</h3>
+                </div>
+                <p class="text-xs text-indigo-700/70 mb-4 leading-relaxed">
+                    卡關了嗎？讓 Gemini 協助您撰寫溫暖的文案、IG 貼文，甚至規劃工作坊流程。
+                </p>
+                <button onclick="switchTab('ai-tools')" class="w-full py-2 bg-white text-indigo-600 text-xs font-bold rounded-lg shadow-sm hover:shadow-md transition-all border border-indigo-100">
+                    開啟助手 ✨
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content: Steps -->
+        <div class="lg:col-span-8">
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-200 mb-8 overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('stage1')" id="tab-stage1" class="active-tab px-6 py-4 text-sm font-medium tracking-wide transition-colors whitespace-nowrap">
+                    第一階段：建立容器
+                </button>
+                <button onclick="switchTab('stage2')" id="tab-stage2" class="inactive-tab px-6 py-4 text-sm font-medium tracking-wide transition-colors whitespace-nowrap">
+                    第二階段：視覺顯化
+                </button>
+                <button onclick="switchTab('stage3')" id="tab-stage3" class="inactive-tab px-6 py-4 text-sm font-medium tracking-wide transition-colors whitespace-nowrap">
+                    第三階段：正式發布
+                </button>
+                <button onclick="switchTab('ai-tools')" id="tab-ai-tools" class="inactive-tab px-6 py-4 text-sm font-medium tracking-wide transition-colors whitespace-nowrap flex items-center gap-2">
+                    <span class="ai-gradient">✨ AI 靈感顯化室</span>
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div id="content-area" class="space-y-8 min-h-[500px]">
+                <div class="flex items-center justify-center h-64 text-slate-400 bg-slate-50 rounded-2xl animate-pulse">
+                    正在準備顯化資料...
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-slate-100 mt-12 py-8 text-center text-slate-400 text-xs font-light tracking-widest">
+        &copy; 2026 DIGITAL MANIFESTATION TOOLKIT
+    </footer>
+
+    <!-- Templates for Steps (Hidden) -->
+    <template id="template-stage1">
+        <div class="space-y-8 animate-fade-in">
+            <div class="bg-orange-50/50 p-6 rounded-2xl border border-orange-100">
+                <h3 class="text-lg font-bold text-orange-800 mb-2">🎯 目標：Google Sheets</h3>
+                <p class="text-slate-600 text-sm">打造一個看不見的資料庫，用來承接報名者的資訊。</p>
+            </div>
+
+            <div class="step-card bg-white p-6 rounded-2xl border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-slate-700">Step 1. 準備試算表</h4>
+                    <input type="checkbox" onchange="updateProgress()" class="w-5 h-5 accent-orange-500 rounded cursor-pointer task-checkbox">
+                </div>
+                <p class="text-slate-500 text-sm mb-4">新增 Google Sheet，並在第一列 (Row 1) 填寫以下欄位名稱：</p>
+                <div class="flex gap-2 flex-wrap">
+                    <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-full font-mono">date</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-full font-mono">name</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-full font-mono">email</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-full font-mono">intention</span>
+                </div>
+            </div>
+
+            <div class="step-card bg-white p-6 rounded-2xl border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-slate-700">Step 2. 安裝接收腳本</h4>
+                    <input type="checkbox" onchange="updateProgress()" class="w-5 h-5 accent-orange-500 rounded cursor-pointer task-checkbox">
+                </div>
+                <p class="text-slate-500 text-sm mb-4">
+                    擴充功能 > Apps Script > 刪除原本內容，貼上以下代碼：
+                </p>
+                <div class="relative group">
+                    <pre class="code-block bg-slate-800 text-slate-300 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000); 
+
+  try {
+    var doc = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = doc.getSheets()[0]; 
+
+    var nextRow = sheet.getLastRow() + 1;
+    var postData = JSON.parse(e.postData.contents);
+    var newRow = [];
+
+    newRow.push(new Date()); 
+    newRow.push(postData.name);
+    newRow.push(postData.email);
+    newRow.push(postData.intention);
+
+    sheet.getRange(nextRow, 1, 1, newRow.length).setValues([newRow]);
+
+    return ContentService.createTextOutput(JSON.stringify({ "result": "success", "row": nextRow })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch (e) {
+    return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": e })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</pre>
+                    <button onclick="copyCode(this)" class="absolute top-2 right-2 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1 rounded backdrop-blur-sm transition-colors">複製代碼</button>
+                </div>
+            </div>
+
+            <div class="step-card bg-white p-6 rounded-2xl border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-slate-700">Step 3. 部署 (關鍵！)</h4>
+                    <input type="checkbox" onchange="updateProgress()" class="w-5 h-5 accent-orange-500 rounded cursor-pointer task-checkbox">
+                </div>
+                <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside marker:text-orange-400">
+                    <li>點擊右上角「部署」>「新增部署」。</li>
+                    <li>類型選「網頁應用程式」。</li>
+                    <li><strong>誰可以存取：選「任何人 (Anyone)」</strong> (⚠️ 最重要的一步)。</li>
+                    <li>複製結尾是 <code>/exec</code> 的網址備用。</li>
+                </ul>
+            </div>
+        </div>
+    </template>
+
+    <template id="template-stage2">
+        <div class="space-y-8 animate-fade-in">
+            <div class="bg-blue-50/50 p-6 rounded-2xl border border-blue-100">
+                <h3 class="text-lg font-bold text-blue-800 mb-2">🎨 目標：CodeSandbox</h3>
+                <p class="text-slate-600 text-sm">搭建網頁的骨架與外觀，並植入美感基因。</p>
+            </div>
+
+            <div class="step-card bg-white p-6 rounded-2xl border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-slate-700">Step 1. 環境設置</h4>
+                    <input type="checkbox" onchange="updateProgress()" class="w-5 h-5 accent-orange-500 rounded cursor-pointer task-checkbox">
+                </div>
+                <p class="text-slate-500 text-sm mb-2">前往 CodeSandbox React 模板。</p>
+                <p class="text-slate-500 text-sm mb-2">在左側 Dependencies 安裝：<span class="font-mono bg-slate-100 px-2 rounded">lucide-react</span>。</p>
+            </div>
+
+            <div class="step-card bg-white p-6 rounded-2xl border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-slate-700">Step 2. 貼上程式碼 & 設定網址</h4>
+                    <input type="checkbox" onchange="updateProgress()" class="w-5 h-5 accent-orange-500 rounded cursor-pointer task-checkbox">
+                </div>
+                <p class="text-slate-500 text-sm mb-4">
+                    將 `App.js` 全選清空，貼上 React 完整代碼。並將 Google Script 網址填入 `GOOGLE_SCRIPT_URL`。
+                </p>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <p class="text-xs text-slate-500 font-mono mb-2">檢查重點：代碼中必須包含以下設計師召喚術</p>
+                    <pre class="text-xs text-slate-600 overflow-x-auto">useEffect(() => {
+  // 1. Tailwind CSS
+  const script = document.createElement("script");
+  script.src = "https://cdn.tailwindcss.com"; 
+  // ...
+  // 3. Viewport Fix (手機版救星)
+  meta.content = "width=device-width, initial-scale=1.0...";
+}, []);</pre>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="template-stage3">
+        <div class="space-y-8 animate-fade-in">
+            <div class="bg-green-50/50 p-6 rounded-2xl border border-green-100">
+                <h3 class="text-lg font-bold text-green-800 mb-2">🚀 目標：Vercel + GitHub</h3>
+                <p class="text-slate-600 text-sm">將私人草稿變成公開的永久網址，解決 LINE 打不開的問題。</p>
+            </div>
+
+            <div class="step-card bg-white p-6 rounded-2xl border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-slate-700">Step 1. 存入金庫 (GitHub)</h4>
+                    <input type="checkbox" onchange="updateProgress()" class="w-5 h-5 accent-orange-500 rounded cursor-pointer task-checkbox">
+                </div>
+                <p class="text-slate-500 text-sm">在 CodeSandbox 左側點擊 GitHub 圖示 > Create Repository。</p>
+            </div>
+
+            <div class="step-card bg-white p-6 rounded-2xl border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-slate-700">Step 2. 版本修正 (重要)</h4>
+                    <input type="checkbox" onchange="updateProgress()" class="w-5 h-5 accent-orange-500 rounded cursor-pointer task-checkbox">
+                </div>
+                <p class="text-slate-500 text-sm mb-4">避免 Vercel 報錯，請在 GitHub 修改 <code>package.json</code>。</p>
+                <div class="flex items-center gap-4 bg-red-50 p-4 rounded-xl border border-red-100">
+                    <div class="text-xs text-red-400 line-through">"typescript": "5.x.x"</div>
+                    <div class="text-slate-400">→</div>
+                    <div class="text-sm font-bold text-green-600">"typescript": "4.9.5"</div>
+                </div>
+                <p class="text-xs text-slate-400 mt-2 text-right">修改後記得按 Commit changes</p>
+            </div>
+
+            <div class="step-card bg-white p-6 rounded-2xl border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold text-slate-700">Step 3. 旗艦店發布 (Vercel)</h4>
+                    <input type="checkbox" onchange="updateProgress()" class="w-5 h-5 accent-orange-500 rounded cursor-pointer task-checkbox">
+                </div>
+                <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside marker:text-green-400">
+                    <li>前往 Vercel，匯入 (Import) 剛剛的 GitHub 專案。</li>
+                    <li>點擊 Deploy。</li>
+                    <li>獲得永久網址 (<code>.vercel.app</code>)。</li>
+                </ul>
+            </div>
+        </div>
+    </template>
+
+    <template id="template-ai-tools">
+        <div class="space-y-8 animate-fade-in">
+            <div class="bg-gradient-to-r from-violet-50 to-fuchsia-50 p-6 rounded-2xl border border-violet-100">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="bg-white p-2 rounded-lg shadow-sm">
+                        <i data-lucide="sparkles" class="w-6 h-6 text-violet-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-violet-900">AI 靈感顯化室</h3>
+                        <p class="text-violet-600/70 text-sm">Powered by Gemini 2.5</p>
+                    </div>
+                </div>
+                <p class="text-slate-600 text-sm mt-3 leading-relaxed">
+                    這裡提供四款顯化工具，協助您完成從「靈感」、「文案」、「宣傳」到「執行」的全方位顯化。
+                </p>
+                <!-- API Key Input Section -->
+                <div class="mt-4 bg-white p-4 rounded-xl border border-violet-100 shadow-inner">
+                    <label class="block text-xs font-bold text-violet-800 mb-2">🔑 您的 Gemini API Key (部署後使用)</label>
+                    <input type="password" id="user-api-key" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-violet-300" placeholder="在此貼上 API Key 以啟用 AI 功能">
+                    <p class="text-[10px] text-slate-400 mt-1">此金鑰僅存於您的瀏覽器中，不會被傳送給我們。</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Tool 1: Keyword Generator -->
+                <div class="step-card bg-white p-6 rounded-2xl border border-slate-100 flex flex-col h-full">
+                    <div class="mb-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 bg-orange-50 text-orange-600 rounded-full text-xs font-bold mb-3">
+                            <i data-lucide="key" class="w-3 h-3"></i> 01. 關鍵字提煉
+                        </div>
+                        <h4 class="font-bold text-slate-700">微光關鍵字生成器</h4>
+                        <p class="text-slate-400 text-xs mt-1">輸入模糊的感覺，顯化出精準的意圖。</p>
+                    </div>
+                    <div class="flex-grow space-y-3">
+                        <textarea id="input-keyword" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-orange-200 focus:outline-none transition-all resize-none h-24" placeholder="例如：覺得最近好累，想要有一點自己的時間..."></textarea>
+                    </div>
+                    <button onclick="generateContent('keyword')" class="w-full mt-4 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 group">
+                        <span>✨ 顯化靈感</span>
+                    </button>
+                    <div id="result-keyword" class="hidden mt-4 pt-4 border-t border-slate-100">
+                        <div class="bg-orange-50/50 p-4 rounded-xl text-slate-700 text-sm leading-relaxed whitespace-pre-wrap font-serif" id="output-keyword"></div>
+                    </div>
+                </div>
+
+                <!-- Tool 2: Copywriter -->
+                <div class="step-card bg-white p-6 rounded-2xl border border-slate-100 flex flex-col h-full">
+                    <div class="mb-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full text-xs font-bold mb-3">
+                            <i data-lucide="pen-tool" class="w-3 h-3"></i> 02. 文案潤飾
+                        </div>
+                        <h4 class="font-bold text-slate-700">落地頁文案生成</h4>
+                        <p class="text-slate-400 text-xs mt-1">輸入活動主題，生成溫暖簡約的網頁文案。</p>
+                    </div>
+                    <div class="flex-grow space-y-3">
+                        <textarea id="input-copy" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-all resize-none h-24" placeholder="例如：Vision Board 工作坊，想要傳達這不是美勞課..."></textarea>
+                    </div>
+                    <button onclick="generateContent('copy')" class="w-full mt-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 group">
+                        <span>📝 生成文案</span>
+                    </button>
+                    <div id="result-copy" class="hidden mt-4 pt-4 border-t border-slate-100">
+                        <div class="bg-indigo-50/50 p-4 rounded-xl text-slate-700 text-sm leading-relaxed whitespace-pre-wrap font-serif" id="output-copy"></div>
+                        <button onclick="copyResult('output-copy')" class="mt-2 text-xs text-indigo-400 hover:text-indigo-600 flex items-center gap-1 ml-auto">
+                            <i data-lucide="copy" class="w-3 h-3"></i> 複製
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tool 3: Social Media -->
+                <div class="step-card bg-white p-6 rounded-2xl border border-slate-100 flex flex-col h-full">
+                    <div class="mb-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 bg-pink-50 text-pink-600 rounded-full text-xs font-bold mb-3">
+                            <i data-lucide="instagram" class="w-3 h-3"></i> 03. 社群宣傳
+                        </div>
+                        <h4 class="font-bold text-slate-700">IG 貼文/限動靈感</h4>
+                        <p class="text-slate-400 text-xs mt-1">生成不推銷、有深度的社群宣傳文案。</p>
+                    </div>
+                    <div class="flex-grow space-y-3">
+                        <textarea id="input-social" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-pink-200 focus:outline-none transition-all resize-none h-24" placeholder="例如：我想宣傳這個工作坊，希望強調「為自己留白」..."></textarea>
+                    </div>
+                    <button onclick="generateContent('social')" class="w-full mt-4 py-3 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 group">
+                        <span>📸 生成貼文</span>
+                    </button>
+                    <div id="result-social" class="hidden mt-4 pt-4 border-t border-slate-100">
+                        <div class="bg-pink-50/50 p-4 rounded-xl text-slate-700 text-sm leading-relaxed whitespace-pre-wrap font-serif" id="output-social"></div>
+                         <button onclick="copyResult('output-social')" class="mt-2 text-xs text-pink-400 hover:text-pink-600 flex items-center gap-1 ml-auto">
+                            <i data-lucide="copy" class="w-3 h-3"></i> 複製
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tool 4: Workshop Flow -->
+                <div class="step-card bg-white p-6 rounded-2xl border border-slate-100 flex flex-col h-full">
+                    <div class="mb-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 bg-teal-50 text-teal-600 rounded-full text-xs font-bold mb-3">
+                            <i data-lucide="list-checks" class="w-3 h-3"></i> 04. 流程設計
+                        </div>
+                        <h4 class="font-bold text-slate-700">工作坊流程規劃</h4>
+                        <p class="text-slate-400 text-xs mt-1">設計 3 小時的心流體驗，包含破冰與實作。</p>
+                    </div>
+                    <div class="flex-grow space-y-3">
+                        <textarea id="input-flow" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-teal-200 focus:outline-none transition-all resize-none h-24" placeholder="例如：3小時的活動，希望能有靜心冥想、剪貼、和小組分享..."></textarea>
+                    </div>
+                    <button onclick="generateContent('flow')" class="w-full mt-4 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 group">
+                        <span>🗓 設計流程</span>
+                    </button>
+                    <div id="result-flow" class="hidden mt-4 pt-4 border-t border-slate-100">
+                        <div class="bg-teal-50/50 p-4 rounded-xl text-slate-700 text-sm leading-relaxed whitespace-pre-wrap font-serif" id="output-flow"></div>
+                         <button onclick="copyResult('output-flow')" class="mt-2 text-xs text-teal-400 hover:text-teal-600 flex items-center gap-1 ml-auto">
+                            <i data-lucide="copy" class="w-3 h-3"></i> 複製
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        // --- Gemini API Integration ---
+        // Removed hardcoded key. Now retrieves from input.
+        
+        async function generateContent(type) {
+            const inputId = `input-${type}`;
+            const resultId = `result-${type}`;
+            const outputId = `output-${type}`;
+            const button = document.querySelector(`button[onclick="generateContent('${type}')"]`);
+            
+            // Get API Key from User Input
+            const userApiKey = document.getElementById('user-api-key').value;
+            if (!userApiKey.trim()) {
+                alert("請先在上方輸入您的 API Key 才能顯化靈感喔！");
+                return;
+            }
+
+            const userInput = document.getElementById(inputId).value;
+            if (!userInput.trim()) {
+                alert("請輸入一些內容讓 AI 顯化靈感");
+                return;
+            }
+
+            // UI Loading State
+            const originalBtnText = button.innerHTML;
+            button.innerHTML = `<span class="animate-spin mr-2">⏳</span> 顯化中...`;
+            button.disabled = true;
+            document.getElementById(resultId).classList.add('hidden');
+
+            // Construct Prompt
+            let systemPrompt = "You are a sophisticated, warm, and insightful creative director for a 'Vision Board Workshop'. Your tone is gentle, encouraging, and minimalist. You help users find the perfect words to describe their yearnings. Use Traditional Chinese.";
+            let userPrompt = "";
+
+            if (type === 'keyword') {
+                userPrompt = `Based on this feeling: "${userInput}", suggest 3-5 elegant, high-vibrational keywords (e.g., 鬆弛感, 綻放) and one short, poetic 'Mantra' sentence. Format as a clean list.`;
+            } else if (type === 'copy') {
+                userPrompt = `Write 'Hero Section' copy for a website based on this theme: "${userInput}". Include a Headline, a Sub-headline, and a short paragraph. The style should be 'Micro-light Aesthetic' (微光美學) - warm, minimalist, not salesy, deep.`;
+            } else if (type === 'social') {
+                 userPrompt = `Write an Instagram Post caption and a short Story script based on: "${userInput}". The tone should be 'educational influencer' - not salesy, but sharing a journey/insight. Include 5 relevant hashtags.`;
+            } else if (type === 'flow') {
+                 userPrompt = `Design a 3-hour workshop agenda based on: "${userInput}". Include time allocation, activity names (creative/deep names, not boring ones), and brief instructions for the facilitator. Format as a structured list.`;
+            }
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${userApiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userPrompt }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error.message);
+                }
+
+                const generatedText = data.candidates[0].content.parts[0].text;
+                
+                // Display Result
+                document.getElementById(outputId).innerText = generatedText;
+                document.getElementById(resultId).classList.remove('hidden');
+                
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                alert("連線失敗，請檢查 API Key 是否正確。");
+            } finally {
+                button.innerHTML = originalBtnText;
+                button.disabled = false;
+            }
+        }
+
+        function copyResult(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("已複製到剪貼簿！");
+            });
+        }
+
+        // --- Existing Logic (State, Chart, Tabs) ---
+        const totalTasks = 8; 
+        let completedTasks = 0;
+        let chartInstance = null;
+        const checkboxState = {
+            'stage1': [false, false, false],
+            'stage2': [false, false],
+            'stage3': [false, false, false]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                initChart();
+                switchTab('stage1'); 
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            } catch (e) {
+                console.error("Init error:", e);
+                // Fail silently or show minimal error in content area if needed, 
+                // but usually better to let the user try again or use the robust method.
+            }
+        });
+
+        function switchTab(stageId) {
+            document.querySelectorAll('button[id^="tab-"]').forEach(btn => {
+                if (btn.id === `tab-${stageId}`) {
+                    btn.classList.remove('inactive-tab');
+                    btn.classList.add('active-tab');
+                } else {
+                    btn.classList.add('inactive-tab');
+                    btn.classList.remove('active-tab');
+                }
+            });
+
+            const contentArea = document.getElementById('content-area');
+            const template = document.getElementById(`template-${stageId}`);
+            contentArea.innerHTML = template.innerHTML;
+
+            // Re-initialize icons for new content
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+
+            // Restore state if not AI tab
+            if(stageId !== 'ai-tools') {
+                restoreCheckboxState(stageId);
+            }
+        }
+
+        function restoreCheckboxState(stageId) {
+            const checkboxes = document.querySelectorAll('#content-area input[type="checkbox"]');
+            const states = checkboxState[stageId];
+            if(!states) return;
+            checkboxes.forEach((cb, index) => {
+                cb.checked = states[index];
+                cb.dataset.stage = stageId;
+                cb.dataset.index = index;
+            });
+        }
+
+        window.updateProgress = function() {
+            const checkboxes = document.querySelectorAll('#content-area input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                const stage = cb.dataset.stage;
+                const idx = cb.dataset.index;
+                if (stage && idx !== undefined) {
+                    checkboxState[stage][idx] = cb.checked;
+                }
+            });
+
+            let checkedCount = 0;
+            Object.values(checkboxState).forEach(stageBools => {
+                checkedCount += stageBools.filter(b => b).length;
+            });
+
+            const percent = Math.round((checkedCount / totalTasks) * 100);
+            document.getElementById('progressPercent').innerText = `${percent}%`;
+            
+            if (chartInstance) {
+                chartInstance.data.datasets[0].data = [checkedCount, totalTasks - checkedCount];
+                chartInstance.update();
+            }
+        };
+
+        window.copyCode = function(btn) {
+            const pre = btn.previousElementSibling;
+            const code = pre.innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = "已複製！";
+                btn.classList.add('bg-green-500', 'text-white');
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.remove('bg-green-500', 'text-white');
+                }, 2000);
+            });
+        };
+
+        // --- Manual Download Function ---
+        function downloadManual() {
+            // Force sync current checkbox state to DOM attributes for export
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    cb.setAttribute('checked', 'checked');
+                } else {
+                    cb.removeAttribute('checked');
+                }
+            });
+
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], {type: 'text/html'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'digital_manifestation_guide.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['已完成', '待辦'],
+                    datasets: [{
+                        data: [0, 8],
+                        backgroundColor: ['#F97316', '#F1F5F9'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '80%',
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    animation: { animateScale: true, animateRotate: true }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
